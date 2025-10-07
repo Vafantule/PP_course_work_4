@@ -2,10 +2,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.views.generic import ListView
 
-from .forms import RecipientForm
-from .models import Recipient
+from .forms import MessageForm, RecipientForm
+from .models import Message, Recipient
 
 
+# Блок получателей рассылки
 class RecipientListView(ListView):
     """
     Контроллер для просмотра списка получателей рассылки.
@@ -62,3 +63,13 @@ class RecipientDeleteView(View):
         recipient = get_object_or_404(Recipient, pk=pk)
         recipient.delete()
         return redirect("recipient_list")
+
+
+# Блок сообщений
+class MessageListView(ListView):
+    """
+    Просмотр списка сообщений.
+    """
+    model = Message
+    template_name = "client/message_list.html"
+    context_object_name = "messages"
