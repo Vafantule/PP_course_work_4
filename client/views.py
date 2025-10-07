@@ -68,8 +68,24 @@ class RecipientDeleteView(View):
 # Блок сообщений
 class MessageListView(ListView):
     """
-    Просмотр списка сообщений.
+    Контроллер для просмотра списка сообщений.
     """
     model = Message
     template_name = "client/message_list.html"
     context_object_name = "messages"
+
+
+class MessageCreateView(View):
+    """
+    Контроллер для добавления нового сообщения.
+    """
+    def get(self, request):
+        form = MessageForm()
+        return render(request, "client/message_form.html", {"form": form})
+
+    def post(self, request):
+        form = MessageForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("message_list")
+        return render(request, "client/message_form.html", {"form": form})
