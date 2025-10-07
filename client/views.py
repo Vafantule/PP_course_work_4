@@ -89,3 +89,21 @@ class MessageCreateView(View):
             form.save()
             return redirect("message_list")
         return render(request, "client/message_form.html", {"form": form})
+
+
+class MessageUpdateView(View):
+    """
+    Контроллер для редактирования нового сообщения.
+    """
+    def get(self, request, pk: int):
+        message = get_object_or_404(Message, pk=pk)
+        form = MessageForm(instance=message)
+        return render(request, "client/message_form.html", {"form": form})
+
+    def post(self, request, pk: int):
+        message = get_object_or_404(Message, pk=pk)
+        form = MessageForm(request.POST, instance=message)
+        if form.is_valid():
+            form.save()
+            return redirect("message_list")
+        return render(request, "client/message_form.html", {"form": form})
