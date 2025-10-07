@@ -93,7 +93,7 @@ class MessageCreateView(View):
 
 class MessageUpdateView(View):
     """
-    Контроллер для редактирования нового сообщения.
+    Контроллер для редактирования сообщения.
     """
     def get(self, request, pk: int):
         message = get_object_or_404(Message, pk=pk)
@@ -111,7 +111,7 @@ class MessageUpdateView(View):
 
 class MessageDeleteView(View):
     """
-    Контроллер для удаления нового сообщения.
+    Контроллер для удаления сообщения.
     """
     def get(self, request, pk: int):
         message = get_object_or_404(Message, pk=pk)
@@ -135,7 +135,7 @@ class MailingListView(ListView):
 
 class MailingCreateView(View):
     """
-    Контроллер для добавления списка рассылок.
+    Контроллер для добавления новых рассылок.
     """
     def get(self, request):
         form = MailingForm()
@@ -151,7 +151,7 @@ class MailingCreateView(View):
 
 class MailingUpdateView(View):
     """
-    Контроллер для редактирования списка рассылок.
+    Контроллер для редактирования рассылок.
     """
     def get(self, request, pk: int):
         mailing = get_object_or_404(Mailing, pk=pk)
@@ -165,3 +165,17 @@ class MailingUpdateView(View):
             form.save()
             return redirect("mailing_list")
         return render(request, "client/mailing_form.html", {"form": form})
+
+
+class MailingDeleteView(View):
+    """
+    Контроллер для удаления рассылок.
+    """
+    def get(self, request, pk: int):
+        mailing = get_object_or_404(Mailing, pk=pk)
+        return render(request, "client/mailing_confirm_delete.html", {"mailing": mailing})
+
+    def post(self, request, pk: int):
+        mailing = get_object_or_404(Mailing, pk=pk)
+        mailing.delete()
+        return redirect("mailing_list")
