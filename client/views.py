@@ -1,0 +1,181 @@
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views import View
+from django.views.generic import ListView
+
+from .forms import MailingForm, MessageForm, RecipientForm
+from .models import Mailing, Message, Recipient
+
+
+# Блок получателей рассылки
+class RecipientListView(ListView):
+    """
+    Контроллер для просмотра списка получателей рассылки.
+    """
+    model = Recipient
+    template_name = "client/recipients_list.html"
+    context_object_name = "recipients"
+
+
+class RecipientCreateView(View):
+    """
+    Контроллер для добавления нового получателя рассылки.
+    """
+    def get(self, request: HttpRequest) -> HttpResponse:
+        form = RecipientForm()
+        return render(request, "client/recipient_form.html", {"form": form})
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        form = RecipientForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("recipients_list")
+        return render(request, "client/recipient_form.html", {"form": form})
+
+
+class RecipientUpdateView(View):
+    """
+    Контроллер для редактирования получателя рассылки.
+    """
+    def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+        recipient = get_object_or_404(Recipient, pk=pk)
+        form = RecipientForm(instance=recipient)
+        return render(request, "client/recipient_form.html", {'form': form})
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        recipient = get_object_or_404(Recipient, pk=pk)
+        form = RecipientForm(request.POST, instance=recipient)
+        if form.is_valid():
+            form.save()
+            return redirect("recipients_list")
+        return render(request, "client/recipient_form.html", {"form": form})
+
+
+class RecipientDeleteView(View):
+    """
+    Контроллер для удаления получателя рассылки.
+    """
+    def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+        recipient = get_object_or_404(Recipient, pk=pk)
+        return render(request, "client/recipient_confirm_delete.html", {"recipient": recipient})
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        recipient = get_object_or_404(Recipient, pk=pk)
+        recipient.delete()
+        return redirect("recipients_list")
+
+
+# Блок сообщений
+class MessageListView(ListView):
+    """
+    Контроллер для просмотра списка сообщений.
+    """
+    model = Message
+    template_name = "client/messages_list.html"
+    context_object_name = "messages"
+
+
+class MessageCreateView(View):
+    """
+    Контроллер для добавления нового сообщения.
+    """
+    def get(self, request: HttpRequest) -> HttpResponse:
+        form = MessageForm()
+        return render(request, "client/message_form.html", {"form": form})
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        form = MessageForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("messages_list")
+        return render(request, "client/message_form.html", {"form": form})
+
+
+class MessageUpdateView(View):
+    """
+    Контроллер для редактирования сообщения.
+    """
+    def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+        message = get_object_or_404(Message, pk=pk)
+        form = MessageForm(instance=message)
+        return render(request, "client/message_form.html", {"form": form})
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        message = get_object_or_404(Message, pk=pk)
+        form = MessageForm(request.POST, instance=message)
+        if form.is_valid():
+            form.save()
+            return redirect("messages_list")
+        return render(request, "client/message_form.html", {"form": form})
+
+
+class MessageDeleteView(View):
+    """
+    Контроллер для удаления сообщения.
+    """
+    def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+        message = get_object_or_404(Message, pk=pk)
+        return render(request, "client/message_confirm_delete.html", {"message": message})
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        message = get_object_or_404(Message, pk=pk)
+        message.delete()
+        return redirect("messages_list")
+
+
+# Блок рассылок
+class MailingListView(ListView):
+    """
+    Контроллер для просмотра списка рассылок.
+    """
+    model = Mailing
+    template_name = "client/mailings_list.html"
+    context_object_name = "mailings"
+
+
+class MailingCreateView(View):
+    """
+    Контроллер для добавления новых рассылок.
+    """
+    def get(self, request: HttpRequest) -> HttpResponse:
+        form = MailingForm()
+        return render(request, "client/mailing_form.html", {"form": form})
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        form = MailingForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("mailings_list")
+        return render(request, "client/mailing_form.html", {"form": form})
+
+
+class MailingUpdateView(View):
+    """
+    Контроллер для редактирования рассылок.
+    """
+    def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+        mailing = get_object_or_404(Mailing, pk=pk)
+        form = MailingForm(instance=mailing)
+        return render(request, "client/mailing_form.html", {"form": form})
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        mailing = get_object_or_404(Mailing, pk=pk)
+        form = MailingForm(request.POST, instance=mailing)
+        if form.is_valid():
+            form.save()
+            return redirect("mailings_list")
+        return render(request, "client/mailing_form.html", {"form": form})
+
+
+class MailingDeleteView(View):
+    """
+    Контроллер для удаления рассылок.
+    """
+    def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+        mailing = get_object_or_404(Mailing, pk=pk)
+        return render(request, "client/mailing_confirm_delete.html", {"mailing": mailing})
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        mailing = get_object_or_404(Mailing, pk=pk)
+        mailing.delete()
+        return redirect("mailings_list")
