@@ -123,6 +123,7 @@ class MessageDeleteView(View):
         return redirect("message_list")
 
 
+# Блок рассылок
 class MailingListView(ListView):
     """
     Контроллер для просмотра списка рассылок.
@@ -142,6 +143,24 @@ class MailingCreateView(View):
 
     def post(self, request):
         form = MailingForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("mailing_list")
+        return render(request, "client/mailing_form.html", {"form": form})
+
+
+class MailingUpdateView(View):
+    """
+    Контроллер для редактирования списка рассылок.
+    """
+    def get(self, request, pk: int):
+        mailing = get_object_or_404(Mailing, pk=pk)
+        form = MailingForm(instance=mailing)
+        return render(request, "client/mailing_form.html", {"form": form})
+
+    def post(self, request, pk: int):
+        mailing = get_object_or_404(Mailing, pk=pk)
+        form = MailingForm(request.POST, instance=mailing)
         if form.is_valid():
             form.save()
             return redirect("mailing_list")
