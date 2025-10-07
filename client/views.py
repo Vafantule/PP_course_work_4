@@ -4,7 +4,24 @@ from django.views import View
 from django.views.generic import ListView
 
 from .forms import MailingForm, MessageForm, RecipientForm
-from .models import Mailing, Message, Recipient
+from .models import Attempt, Mailing, Message, Recipient
+
+
+def index(request: HttpRequest) -> HttpResponse:
+    """
+    Главная страница с выводом статистики и краткой информацией.
+    """
+    context = {
+        "recipient_count": Recipient.objects.count(),
+        "message_count": Message.objects.count(),
+        "mailing_count": Mailing.objects.count(),
+        "attempt_count": Attempt.objects.count(),
+        "recipients": Recipient.objects.all()[:5],
+        "messages": Message.objects.all()[:5],
+        "mailings": Mailing.objects.all()[:5],
+        "attempts": Attempt.objects.all()[:5],
+    }
+    return render(request, "client/index.html", context)
 
 
 # Блок получателей рассылки
@@ -179,3 +196,10 @@ class MailingDeleteView(View):
         mailing = get_object_or_404(Mailing, pk=pk)
         mailing.delete()
         return redirect("mailings_list")
+
+
+# Блок попытки рассылок
+class AttemptListView(ListView):
+    model = Attempt
+    template_name = "client/attempts_list.html"
+    context_object_name = "attempts"

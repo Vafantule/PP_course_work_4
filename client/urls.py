@@ -1,8 +1,8 @@
 from django.urls import path
 
-from .views import (MailingCreateView, MailingDeleteView, MailingListView, MailingUpdateView, MessageCreateView,
-                    MessageDeleteView, MessageListView, MessageUpdateView, RecipientCreateView, RecipientDeleteView,
-                    RecipientListView, RecipientUpdateView)
+from .views import (AttemptListView, MailingCreateView, MailingDeleteView, MailingListView, MailingUpdateView,
+                    MessageCreateView, MessageDeleteView, MessageListView, MessageUpdateView, RecipientCreateView,
+                    RecipientDeleteView, RecipientListView, RecipientUpdateView)
 
 app_name = "client"
 
@@ -25,4 +25,7 @@ urlpatterns = [
     path("mailings/create/", MailingCreateView.as_view(), name="mailing_create"),
     path("mailings/<int:pk>/update/", MailingUpdateView.as_view(), name="mailing_update"),
     path("mailings/<int:pk>/delete/", MailingDeleteView.as_view(), name="mailing_delete"),
+
+    # Попытки рассылок
+    path("attempts/", AttemptListView.as_view(), name="attempts_list"),
 ]
