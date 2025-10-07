@@ -1,5 +1,8 @@
+from django.shortcuts import redirect, render
+from django.views import View
 from django.views.generic import ListView
 
+from .forms import RecipientForm
 from .models import Recipient
 
 
@@ -10,3 +13,19 @@ class RecipientListView(ListView):
     model = Recipient
     template_name = "client/recipient_list.html"
     context_object_name = "recipients"
+
+
+class RecipientCreateView(View):
+    """
+    Контроллер для добавления нового получателя рассылки.
+    """
+    def get(self, request):
+        form = RecipientForm()
+        return render(request, "client/recipient_form.html", {"form": form})
+
+    def post(self, request):
+        form = RecipientForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("recipient_list")
+        return render(request, "client/recipient_form.html", {"form": form})
