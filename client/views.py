@@ -107,3 +107,17 @@ class MessageUpdateView(View):
             form.save()
             return redirect("message_list")
         return render(request, "client/message_form.html", {"form": form})
+
+
+class MessageDeleteView(View):
+    """
+    Контроллер для удаления нового сообщения.
+    """
+    def get(self, request, pk: int):
+        message = get_object_or_404(Message, pk=pk)
+        return render(request, "client/message_confirm_delete.html", {"message": message})
+
+    def post(self, request, pk: int):
+        message = get_object_or_404(Message, pk=pk)
+        message.delete()
+        return redirect("message_list")
