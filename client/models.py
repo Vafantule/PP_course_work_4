@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.db import models
 
 
@@ -33,6 +35,33 @@ class Message(models.Model):
 
     def __str__(self):
         """
-        Строковое представление получателя.
+        Строковое представление сообщения.
         """
         return self.subject
+
+
+class Mailing(models.Model):
+    """
+    Модель рассылки.
+    """
+    STATUS_CHOICE = [
+        ("created", "Создана"),
+        ("launched", "Запущена"),
+        ("completed", "Завершена"),
+    ]
+
+    start_time: Any = models.DateTimeField(auto_now=True, verbose_name="Дата и время первой отправки")
+    end_time: Any = models.DateTimeField(auto_now=True, verbose_name="Дата и время окончания отправки")
+    status: str = models.CharField(max_length=16, choices=STATUS_CHOICE, default="created", verbose_name="Статус")
+    message: Message = models.ForeignKey(Message, on_delete=models.CASCADE, verbose_name="Сообщение")
+    recipients: Any = models.ManyToManyField(Recipient, verbose_name="Получатели")
+
+    class Meta:
+        verbose_name = "Рассылка"
+        verbose_name_plural = "Рассылки"
+
+    def __str__(self):
+        """
+        Строковое представление рассылки.
+        """
+        return f"Рассылка: {self.message.subject} ({self.status})"
