@@ -48,3 +48,17 @@ class RecipientUpdateView(View):
             form.save()
             return redirect("recipient_list")
         return render(request, "client/recipient_form.html", {"form": form})
+
+
+class RecipientDeleteView(View):
+    """
+    Контроллер для удаления получателя рассылки.
+    """
+    def get(self, request, pk: int):
+        recipient = get_object_or_404(Recipient, pk=pk)
+        return render(request, "client/recipient_confirm_delete.html", {"recipient": recipient})
+
+    def post(self, request, pk: int):
+        recipient = get_object_or_404(Recipient, pk=pk)
+        recipient.delete()
+        return redirect("recipient_list")
