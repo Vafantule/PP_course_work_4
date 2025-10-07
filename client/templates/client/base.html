@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Рассылки{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'client:index' %}">Главная</a>
+            <a href="{% url 'client:recipients_list' %}">Получатели</a>
+            <a href="{% url 'client:messages_list' %}">Сообщения</a>
+            <a href="{% url 'client:mailings_list' %}">Рассылки</a>
+            <a href="{% url 'client:attempts_list' %}">Попытки рассылок</a>
+        </nav>
+    </header>
+    <main>
+        {% block content %}(% endblock %)
+    </main>
+    <footer>
+        <p>&copy; Рассылки, 2025</p>
+    </footer>
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
