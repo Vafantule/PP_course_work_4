@@ -2,8 +2,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.views.generic import ListView
 
-from .forms import MessageForm, RecipientForm
-from .models import Message, Recipient
+from .forms import MailingForm, MessageForm, RecipientForm
+from .models import Mailing, Message, Recipient
 
 
 # Блок получателей рассылки
@@ -121,3 +121,12 @@ class MessageDeleteView(View):
         message = get_object_or_404(Message, pk=pk)
         message.delete()
         return redirect("message_list")
+
+
+class MailingListView(ListView):
+    """
+    Контроллер для просмотра списка рассылок.
+    """
+    model = Mailing
+    template_name = "client/mailing_list.html"
+    context_object_name = "mailings"
