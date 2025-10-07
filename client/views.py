@@ -1,4 +1,4 @@
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.views.generic import ListView
 
@@ -25,6 +25,25 @@ class RecipientCreateView(View):
 
     def post(self, request):
         form = RecipientForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("recipient_list")
+        return render(request, "client/recipient_form.html", {"form": form})
+
+
+class RecipientUpdateView(View):
+    """
+    Контроллер для редактирования получателя рассылки.
+    """
+    def get(self, request, pk: int):
+        recipient = get_object_or_404(Recipient, pk=pk)
+        form = RecipientForm(instance=recipient)
+        return render(request, "client/recipient_form.html", {'form': form})
+
+
+    def post(self, request, pk: int):
+        recipient = get_object_or_404(Recipient, pk=pk)
+        form = RecipientForm(request.POST, instance=recipient)
         if form.is_valid():
             form.save()
             return redirect("recipient_list")
