@@ -130,3 +130,19 @@ class MailingListView(ListView):
     model = Mailing
     template_name = "client/mailing_list.html"
     context_object_name = "mailings"
+
+
+class MailingCreateView(View):
+    """
+    Контроллер для добавления списка рассылок.
+    """
+    def get(self, request):
+        form = MailingForm()
+        return render(request, "client/mailing_form.html", {"form": form})
+
+    def post(self, request):
+        form = MailingForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("mailing_list")
+        return render(request, "client/mailing_form.html", {"form": form})
