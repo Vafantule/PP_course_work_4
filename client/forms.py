@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Message, Recipient
+from .models import Mailing, Message, Recipient
 
 
 class RecipientForm(forms.ModelForm):
@@ -19,3 +19,15 @@ class MessageForm(forms.ModelForm):
     class Meta:
         model = Message
         fields = ["subject", "body"]
+
+
+class MailingForm(forms.ModelForm):
+    """
+    Форма для создания и редактирования рассылки.
+    """
+    class Meta:
+        model = Mailing
+        fields = ["start_time", "end_time", "status", "message", "recipients"]
+        widgets ={
+            "recipients": forms.CheckboxSelectMultiple,
+        }
