@@ -127,3 +127,5 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 EMAIL_HOST_USER = "django.lesson.project@gmail.com"
+
+AUTH_USER_MODEL = "users.CustomUser"
