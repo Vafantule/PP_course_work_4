@@ -3,9 +3,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import DeleteView
+from pyexpat.errors import messages
 
 from .forms import MailingForm, MessageForm, RecipientForm
 from .models import Attempt, Mailing, Message, Recipient
+from .services import send_mailing
 
 
 def index(request: HttpRequest) -> HttpResponse:
@@ -165,6 +167,17 @@ class MailingCreateView(View):
             form.save()
             return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
+
+
+class MailingSendView(View):
+    """
+    Контроллер для запуска рассылки.
+    """
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        mailing = get_object_or_404(Mailing, pk=pk)
+        send_mailing(mailing)
+        messages.success(request, "Рассылка запущена. Попытки отправки зафиксированы.")
+        return redirect("client:mailing_stats", pk=mailing.pk)
 
 
 class MailingUpdateView(View):
