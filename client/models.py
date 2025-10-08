@@ -15,6 +15,9 @@ class Recipient(models.Model):
     class Meta:
         verbose_name = "Получатель"
         verbose_name_plural = "Получатели"
+        permissions = [
+            ("view_all_recipients", "Может просматривать всех получателей")
+        ]
 
     def __str__(self):
         """
@@ -33,6 +36,9 @@ class Message(models.Model):
     class Meta:
         verbose_name = "Письмо"
         verbose_name_plural = "Письма"
+        permissions = [
+            ("view_all_messages", "Может просматривать все сообщения")
+        ]
 
     def __str__(self):
         """
@@ -60,6 +66,10 @@ class Mailing(models.Model):
     class Meta:
         verbose_name = "Рассылка"
         verbose_name_plural = "Рассылки"
+        permissions = [
+            ("view_all_mailings", "Может просматривать все рассылки"),
+            ("disable_mailings", "Может отключать рассылки")
+        ]
 
     def __str__(self):
         """
