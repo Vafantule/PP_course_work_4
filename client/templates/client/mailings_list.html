@@ -17,6 +17,7 @@
                     <div class="d-flex flex-wrap gap-2">
                         <a href="{% url 'client:mailing_update' mailing.pk %}" class="btn btn-primary btn-sm" title="Редактировать">Редактировать</a>
                         <a href="{% url 'client:mailing_delete' mailing.pk %}" class="btn btn-danger btn-sm" title="Удалить">Удалить</a>
+                        <a href="{% url 'client:mailing_stats' mailing.pk %}" class="btn btn-info btn-sm" title="Статистика">Статистика</a>
                         <form action="{% url 'client:mailing_send' mailing.pk %}" method="post" class="d-inline">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-warning btn-sm"

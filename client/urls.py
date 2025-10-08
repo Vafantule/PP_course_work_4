@@ -33,6 +33,6 @@ urlpatterns = [
 
     # Попытки рассылок
     path("attempts/", AttemptListView.as_view(), name="attempts_list"),
-    path("attempts/<int:pk>/", AttemptDetailView.as_view(), name="attempts_detail"),
+    path("attempts/<int:pk>/", AttemptDetailView.as_view(), name="attempt_detail"),
     path("attempts/<int:pk>/delete/", AttemptDeleteView.as_view(), name="attempt_delete"),
 ]
