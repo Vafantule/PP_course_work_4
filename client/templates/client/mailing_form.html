@@ -1,0 +1,25 @@
+{% extends "client/base.html" %}
+{% block title %}
+    {% if form.instance.pk %}
+        Редактировать рассылку
+    {% else %}
+        Добавить рассылку
+    {% endif %}
+{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1>{{ form.instance.pk|yesno:"Редактировать рассылку,Добавить рассылку" }}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% include "client/partials/form_fields.html" %}
+        <button type="submit" class="btn btn-success">
+            {% if form.instance.pk %}
+                Сохранить изменения
+            {% else %}
+                Создать
+            {% endif %}
+        </button>
+        <a href="{% url 'client:mailings_list' %}" class="btn btn-secondary">Назад</a>
+    </form>
+</div>
+{% endblock %}
