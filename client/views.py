@@ -1,7 +1,7 @@
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
-from django.views.generic import ListView
+from django.views.generic import ListView, DetailView
 
 from .forms import MailingForm, MessageForm, RecipientForm
 from .models import Attempt, Mailing, Message, Recipient
@@ -200,6 +200,18 @@ class MailingDeleteView(View):
 
 # Блок попытки рассылок
 class AttemptListView(ListView):
+    """
+    Контроллер для просмотра списка попыток рассылки.
+    """
     model = Attempt
     template_name = "client/attempts_list.html"
     context_object_name = "attempts"
+
+
+class AttemptDetailView(DetailView):
+    """
+    Контроллер для просмотра попытки рассылки.
+    """
+    model = Attempt
+    template_name = "client/attempt_detail.html"
+    context_object_name = "attempt"
