@@ -1,0 +1,45 @@
+{% extends "client/base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Рассылки</h1>
+<p>Получателей: {{ recipient_count }}</p>
+<p>Сообщений: {{ message_count }}</p>
+<p>Рассылок: {{ mailing_count }}</p>
+<p>Попыток: {{ attempt_count }}</p>
+
+<h2>Последние получатели</h2>
+<ul>
+    {% for recipient in recipients %}
+        {% include "client/partials/recipient_item.html" %}
+    {% empty %}
+        <li>Нет получателей</li>
+    {% end for %}
+</ul>
+
+<h2>Последние сообщения</h2>
+<ul>
+    {% for message in messages %}
+        {% include "client/partials/message_item.html" %}
+    {% empty %}
+        <li>Нет сообщений</li>
+    {% end for %}
+</ul>
+
+<h2>Последние рассылки</h2>
+<ul>
+    {% for mailing in mailings %}
+        {% include "client/partials/mailing_item.html" %}
+    {% empty %}
+        <li>Нет рассылок</li>
+    {% end for %}
+</ul>
+
+<h2>Последние попытки рассылок</h2>
+<ul>
+    {% for attempt in attempts %}
+        {% include "client/partials/attempt_item.html" %}
+    {% empty %}
+        <li>Нет попыток рассылок</li>
+    {% end for %}
+</ul>
+{% endblock %}
