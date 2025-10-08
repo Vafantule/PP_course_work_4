@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
 
@@ -11,7 +12,7 @@ def send_mailing(mailing: Mailing) -> None:
     recipients = mailing.recipients.all()
     subject = mailing.message.subject
     body = mailing.message.body
-    from_email = "django.lesson.project@gmail.com"
+    from_email: str = getattr(settings, "EMAIL_HOST_USER")
 
     for recipient in recipients:
         try:
