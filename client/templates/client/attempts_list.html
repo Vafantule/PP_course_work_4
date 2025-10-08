@@ -3,12 +3,38 @@
 {% block content %}
 <div class="container mt-5">
     <h1>Попытки рассылок</h1>
-    <ul>
-        {% for mailing in mailings %}
-            {% include "client/partials/attempt_item.html" %}
-        {% empty %}
-            <li>Нет попыток рассылок</li>
-        {% endfor %}
-    </ul>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Дата и время</th>
+                <th>Получатель</th>
+                <th>Статус</th>
+                <th>Ответ сервера</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td>{{ attempt.timestamp|date:"d.m.Y H.i" }}</td>
+                <td>{{ attempt.recipient.email }}</td>
+                <td>
+                    {% if attempt.status == "success" %}
+                        <span class="text-success">Успешно</span>
+                    {% else %}
+                        <span class="text-danger">Ошибка</span>
+                    {% endif %}
+                </td>
+                <td>{{ attempt.server_response }}</td>
+                <td>
+                    <a href="{% url 'client:attempt_detail' attempt.pk %}" class="btn btn-sm btn-primary">Подробнее</a>
+                    <a href="{% url 'client:attempt_delete' attempt.pk %}" class="btn btn-sm btn-danger">Удалить</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">Нет попыток рассылок</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 {% endblock %}
