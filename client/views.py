@@ -2,6 +2,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.views.generic import ListView, DetailView
+from django.views.generic.edit import DeleteView
 
 from .forms import MailingForm, MessageForm, RecipientForm
 from .models import Attempt, Mailing, Message, Recipient
@@ -215,3 +216,12 @@ class AttemptDetailView(DetailView):
     model = Attempt
     template_name = "client/attempt_detail.html"
     context_object_name = "attempt"
+
+
+class AttemptDeleteView(DeleteView):
+    """
+    Контроллер для удаления попытки рассылки.
+    """
+    model = Attempt
+    template_name = "client/attempt_confirm_delete.html"
+    success_url = "/attempts/"
