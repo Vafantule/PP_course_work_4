@@ -10,15 +10,7 @@
 <div class="container mt-5">
     <h1>{{ form.instance.pk|yesno:"Редактировать получателя,Добавить получателя" }}</h1>
     <form method="post">
-        {% csrf_token %}
-        {% include "client/partials/form_fields.html" %}
-        <button type="submit" class="btn btn-success">
-            {% if form.instance.pk %}
-                Сохранить изменения
-            {% else %}
-                Создать
-            {% endif %}
-        </button>
+        {% include "client/partials/form_submit.html" %}
         <a href="{% url 'client:recipients_list' %}" class="btn btn-secondary">Назад</a>
     </form>
 </div>

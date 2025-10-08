@@ -1,0 +1,9 @@
+{% csrf_token %}
+{% include "client/partials/form_fields.html" %}
+<button type="submit" class="btn btn-primary">
+    {% if form.instance.pk %}
+        Сохранить изменения
+    {% else %}
+        Создать
+    {% endif %}
+</button>
