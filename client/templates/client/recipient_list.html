@@ -1,10 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
-
-</body>
-</html>
+{% extends "client/base.html" %}
+{% block title %}Получатели рассылки{% endblock %}
+{% block content %}
+<h1>Получатели рассылки</h1>
+<a href="{% url 'client/recipient_create' %}">Добавить получателя</a>
+<ul>
+    {% for recipient in recipients %}
+        {% include "client/partials/recipient_item.html" %}
+    {% empty %}
+        <li>Нет получателей</li>
+    {% endfor %}
+</ul>
+{% endblock %}
