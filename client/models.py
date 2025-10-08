@@ -51,8 +51,8 @@ class Mailing(models.Model):
         ("completed", "Завершена"),
     ]
 
-    start_time: Any = models.DateTimeField(auto_now=True, verbose_name="Дата и время первой отправки")
-    end_time: Any = models.DateTimeField(auto_now=True, verbose_name="Дата и время окончания отправки")
+    start_time: Any = models.DateTimeField(verbose_name="Дата и время первой отправки")
+    end_time: Any = models.DateTimeField(verbose_name="Дата и время окончания отправки")
     status: str = models.CharField(max_length=16, choices=STATUS_CHOICE, default="created", verbose_name="Статус")
     message: Message = models.ForeignKey(Message, on_delete=models.CASCADE, verbose_name="Сообщение")
     recipients: Any = models.ManyToManyField(Recipient, verbose_name="Получатель")

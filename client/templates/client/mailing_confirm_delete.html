@@ -1,0 +1,14 @@
+{% extends "client/base.html" %}
+{% block title %}Удалить рассылку{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1>Удалить рассылку</h1>
+    <p>Вы уверены, что хотите удалить рассылку:</p>
+        <li>{{ mailing }}</li>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Удалить</button>
+        <a href="{% url 'client:mailings_list' %}" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,13 +1,16 @@
 from django.urls import path
 
-from .views import (MailingCreateView, MailingDeleteView, MailingListView, MailingUpdateView, MessageCreateView,
-                    MessageDeleteView, MessageListView, MessageUpdateView, RecipientCreateView, RecipientDeleteView,
-                    RecipientListView, RecipientUpdateView)
+from .views import (AttemptDeleteView, AttemptDetailView, AttemptListView, MailingCreateView, MailingDeleteView,
+                    MailingListView, MailingUpdateView, MessageCreateView, MessageDeleteView, MessageListView,
+                    MessageUpdateView, RecipientCreateView, RecipientDeleteView, RecipientListView,
+                    RecipientUpdateView, index, MailingSendView, MailingStatsView)
 
 app_name = "client"
 
 
 urlpatterns = [
+    path("", index, name="index"),
+
     # Получатели рассылки
     path("recipients/", RecipientListView.as_view(), name="recipients_list"),
     path("recipients/create/", RecipientCreateView.as_view(), name="recipient_create"),
@@ -25,4 +28,11 @@ urlpatterns = [
     path("mailings/create/", MailingCreateView.as_view(), name="mailing_create"),
     path("mailings/<int:pk>/update/", MailingUpdateView.as_view(), name="mailing_update"),
     path("mailings/<int:pk>/delete/", MailingDeleteView.as_view(), name="mailing_delete"),
+    path("mailings/<int:pk>/send/", MailingSendView.as_view(), name="mailing_send"),
+    path("mailings/<int:pk>/stats/", MailingStatsView.as_view(), name="mailing_stats"),
+
+    # Попытки рассылок
+    path("attempts/", AttemptListView.as_view(), name="attempts_list"),
+    path("attempts/<int:pk>/", AttemptDetailView.as_view(), name="attempt_detail"),
+    path("attempts/<int:pk>/delete/", AttemptDeleteView.as_view(), name="attempt_delete"),
 ]

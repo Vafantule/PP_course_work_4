@@ -1,0 +1,16 @@
+<div class="row mb-4">
+    <div class="col-md-3">
+        <li>
+            {{ mailing.message.subject }} | {{ mailing.get_status_display }} | {{ mailing.start_time|date:"Y-m-d H:i" }}
+        </li>
+        <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Выбор вариантов
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'client:mailing_update' mailing.pk %}">Редактировать</a></li>
+                <li><a class="dropdown-item" href="{% url 'client:mailing_delete' mailing.pk %}">Удалить</a></li>
+            </ul>
+        </div>
+    </div>
+</div>

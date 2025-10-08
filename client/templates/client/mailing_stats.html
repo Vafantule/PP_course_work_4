@@ -1,0 +1,50 @@
+{% extends "client/base.html" %}
+{% block title %}Статистика рассылки{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1>Статистика рассылки "{{ mailing.message.subject }}"</h1>
+    <p>Всего попыток: {{ total_count }}</p>
+    <p>Успешных: <span class="text-success">{{ success_count }}</span></p>
+    <p>Ошибок: <span class="text-danger">{{ error_count }}</span></p>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Дата и время</th>
+                <th>Получатель</th>
+                <th>Статус</th>
+                <th>Ответ сервера</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td>
+                    {{ attempt.timestamp|date:"d.m.Y H:i" }}
+                </td>
+                <td>
+                    {{ attempt.recipient.email }}
+                </td>
+                <td>
+                    {% if attempt.status == "success" %}
+                        <span class="text-success">Успешно</span>
+                    {% else %}
+                        <span class="text-danger">Ошибка</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {{ attempt.server_response }}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">
+                    Нет попыток рассылки
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'client:mailings_list' %}" class="btn btn-secondary">Назад к рассылкам</a>
+</div>>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "client/base.html" %}
+{% block title %}
+    {% if form.instance.pk %}
+        Редактировать получателя рассылки
+    {% else %}
+        Добавить получателя рассылки
+    {% endif %}
+{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1>{{ form.instance.pk|yesno:"Редактировать получателя,Добавить получателя" }}</h1>
+    <form method="post">
+        {% include "client/partials/form_submit.html" %}
+        <a href="{% url 'client:recipients_list' %}" class="btn btn-secondary">Назад</a>
+    </form>
+</div>
+{% endblock %}

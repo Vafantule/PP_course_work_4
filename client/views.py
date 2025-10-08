@@ -1,10 +1,30 @@
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
-from django.views.generic import ListView
+from django.views.generic import DetailView, ListView
+from django.views.generic.edit import DeleteView
+from django.contrib import messages
 
 from .forms import MailingForm, MessageForm, RecipientForm
-from .models import Mailing, Message, Recipient
+from .models import Attempt, Mailing, Message, Recipient
+from .services import send_mailing
+
+
+def index(request: HttpRequest) -> HttpResponse:
+    """
+    Главная страница с выводом статистики и краткой информацией.
+    """
+    context = {
+        "recipient_count": Recipient.objects.count(),
+        "message_count": Message.objects.count(),
+        "mailing_count": Mailing.objects.count(),
+        "attempt_count": Attempt.objects.count(),
+        "recipients": Recipient.objects.all()[:5],
+        "messages": Message.objects.all()[:5],
+        "mailings": Mailing.objects.all()[:5],
+        "attempts": Attempt.objects.all()[:5],
+    }
+    return render(request, "client/index.html", context)
 
 
 # Блок получателей рассылки
@@ -29,7 +49,7 @@ class RecipientCreateView(View):
         form = RecipientForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect("recipients_list")
+            return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
 
@@ -47,7 +67,7 @@ class RecipientUpdateView(View):
         form = RecipientForm(request.POST, instance=recipient)
         if form.is_valid():
             form.save()
-            return redirect("recipients_list")
+            return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
 
@@ -62,7 +82,7 @@ class RecipientDeleteView(View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         recipient = get_object_or_404(Recipient, pk=pk)
         recipient.delete()
-        return redirect("recipients_list")
+        return redirect("client:recipients_list")
 
 
 # Блок сообщений
@@ -87,7 +107,7 @@ class MessageCreateView(View):
         form = MessageForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect("messages_list")
+            return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
 
@@ -105,7 +125,7 @@ class MessageUpdateView(View):
         form = MessageForm(request.POST, instance=message)
         if form.is_valid():
             form.save()
-            return redirect("messages_list")
+            return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
 
@@ -120,7 +140,7 @@ class MessageDeleteView(View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         message = get_object_or_404(Message, pk=pk)
         message.delete()
-        return redirect("messages_list")
+        return redirect("client:messages_list")
 
 
 # Блок рассылок
@@ -145,8 +165,37 @@ class MailingCreateView(View):
         form = MailingForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect("mailings_list")
+            return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
+
+
+class MailingSendView(View):
+    """
+    Контроллер для запуска рассылки.
+    """
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        mailing = get_object_or_404(Mailing, pk=pk)
+        send_mailing(mailing)
+        messages.success(request, "Рассылка запущена. Попытки отправки зафиксированы.")
+        return redirect("client:mailing_stats", pk=mailing.pk)
+
+
+class MailingStatsView(DetailView):
+    """
+    Контроллер для статистики по попыткам рассылки.
+    """
+    model = Mailing
+    template_name = "client/mailing_stats.html"
+    context_object_name = "mailing"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        attempts = Attempt.objects.filter(mailing=self.object)
+        context["attempts"] = attempts
+        context["success_count"] = attempts.filter(status="success").count()
+        context["error_count"] = attempts.filter(status="error").count()
+        context["total_count"] = attempts.count()
+        return context
 
 
 class MailingUpdateView(View):
@@ -163,7 +212,7 @@ class MailingUpdateView(View):
         form = MailingForm(request.POST, instance=mailing)
         if form.is_valid():
             form.save()
-            return redirect("mailings_list")
+            return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
 
 
@@ -178,4 +227,32 @@ class MailingDeleteView(View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         mailing = get_object_or_404(Mailing, pk=pk)
         mailing.delete()
-        return redirect("mailings_list")
+        return redirect("client:mailings_list")
+
+
+# Блок попытки рассылок
+class AttemptListView(ListView):
+    """
+    Контроллер для просмотра списка попыток рассылки.
+    """
+    model = Attempt
+    template_name = "client/attempts_list.html"
+    context_object_name = "attempts"
+
+
+class AttemptDetailView(DetailView):
+    """
+    Контроллер для просмотра попытки рассылки.
+    """
+    model = Attempt
+    template_name = "client/attempt_detail.html"
+    context_object_name = "attempt"
+
+
+class AttemptDeleteView(DeleteView):
+    """
+    Контроллер для удаления попытки рассылки.
+    """
+    model = Attempt
+    template_name = "client/attempt_confirm_delete.html"
+    success_url = "/attempts/"
