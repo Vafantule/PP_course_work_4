@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends "client/base.html" %}
+{% block title %}Получатели рассылки{% endblock %}
+{% block content %}
+<h1>{{ form.instance.pk|yesno:"Редактировать получателя,Добавить получателя" }}</h1>
+<form method="post">
+    {% csrf_token %}
+    {% include "client/partials/form_fields.html" %}
+    <button type="submit">Сохранить</button>
+    <a href="{% url 'client:recipients_list' %}">Назад</a>
+</form>
+{% endblock %}
