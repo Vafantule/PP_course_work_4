@@ -1,0 +1,15 @@
+{% extends "client/base.html" %}
+{% block title %}Рассылки{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1>Рассылки</h1>
+    <a href="{% url 'client:mailing_create' %}" class="btn btn-success">Добавить рассылку</a>
+    <ul>
+        {% for mailing in mailings %}
+            {% include "client/partials/mailing_item.html" %}
+        {% empty %}
+            <li>Нет сообщений</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
