@@ -180,6 +180,24 @@ class MailingSendView(View):
         return redirect("client:mailing_stats", pk=mailing.pk)
 
 
+class MailingStatsView(DetailView):
+    """
+    Контроллер для статистики по попыткам рассылки.
+    """
+    model = Mailing
+    template_name = "client/mailing_stats.html"
+    context_object_name = "mailing"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        attempts = Attempt.objects.filter(mailing=self.object)
+        context["attempts"] = attempts
+        context["success_count"] = attempts.filter(status="success").count()
+        context["error_count"] = attempts.filter(status="error").count()
+        context["total_count"] = attempts.count()
+        return context
+
+
 class MailingUpdateView(View):
     """
     Контроллер для редактирования рассылок.
