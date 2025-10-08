@@ -1,8 +1,9 @@
 from django.urls import path
 
-from .views import (AttemptListView, MailingCreateView, MailingDeleteView, MailingListView, MailingUpdateView,
-                    MessageCreateView, MessageDeleteView, MessageListView, MessageUpdateView, RecipientCreateView,
-                    RecipientDeleteView, RecipientListView, RecipientUpdateView, index)
+from .views import (AttemptDeleteView, AttemptDetailView, AttemptListView, MailingCreateView, MailingDeleteView,
+                    MailingListView, MailingUpdateView, MessageCreateView, MessageDeleteView, MessageListView,
+                    MessageUpdateView, RecipientCreateView, RecipientDeleteView, RecipientListView,
+                    RecipientUpdateView, index)
 
 app_name = "client"
 
@@ -30,4 +31,6 @@ urlpatterns = [
 
     # Попытки рассылок
     path("attempts/", AttemptListView.as_view(), name="attempts_list"),
+    path("attempts/<int:pk>/", AttemptDetailView.as_view(), name="attempts_detail"),
+    path("attempts/<int:pk>/delete/", AttemptDeleteView.as_view(), name="attempt_delete"),
 ]
