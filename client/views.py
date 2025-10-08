@@ -46,7 +46,7 @@ class RecipientCreateView(View):
         form = RecipientForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect("recipients_list")
+            return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
 
@@ -64,7 +64,7 @@ class RecipientUpdateView(View):
         form = RecipientForm(request.POST, instance=recipient)
         if form.is_valid():
             form.save()
-            return redirect("recipients_list")
+            return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
 
@@ -79,7 +79,7 @@ class RecipientDeleteView(View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         recipient = get_object_or_404(Recipient, pk=pk)
         recipient.delete()
-        return redirect("recipients_list")
+        return redirect("client:recipients_list")
 
 
 # Блок сообщений
@@ -104,7 +104,7 @@ class MessageCreateView(View):
         form = MessageForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect("messages_list")
+            return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
 
@@ -122,7 +122,7 @@ class MessageUpdateView(View):
         form = MessageForm(request.POST, instance=message)
         if form.is_valid():
             form.save()
-            return redirect("messages_list")
+            return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
 
@@ -137,7 +137,7 @@ class MessageDeleteView(View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         message = get_object_or_404(Message, pk=pk)
         message.delete()
-        return redirect("messages_list")
+        return redirect("client:messages_list")
 
 
 # Блок рассылок
@@ -162,7 +162,7 @@ class MailingCreateView(View):
         form = MailingForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect("mailings_list")
+            return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
 
 
@@ -180,7 +180,7 @@ class MailingUpdateView(View):
         form = MailingForm(request.POST, instance=mailing)
         if form.is_valid():
             form.save()
-            return redirect("mailings_list")
+            return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
 
 
@@ -195,7 +195,7 @@ class MailingDeleteView(View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         mailing = get_object_or_404(Mailing, pk=pk)
         mailing.delete()
-        return redirect("mailings_list")
+        return redirect("client:mailings_list")
 
 
 # Блок попытки рассылок

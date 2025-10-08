@@ -1,45 +1,129 @@
 {% extends "client/base.html" %}
 {% block title %}Главная{% endblock %}
 {% block content %}
-<h1>Рассылки</h1>
-<p>Получателей: {{ recipient_count }}</p>
-<p>Сообщений: {{ message_count }}</p>
-<p>Рассылок: {{ mailing_count }}</p>
-<p>Попыток: {{ attempt_count }}</p>
+<div class="container py-4">
+    <div class="mb-4">
+        <a href="{% url 'client:mailing_create' %}" class="btn btn-success">Добавить рассылку</a>
+    </div>
 
-<h2>Последние получатели</h2>
-<ul>
-    {% for recipient in recipients %}
-        {% include "client/partials/recipient_item.html" %}
-    {% empty %}
-        <li>Нет получателей</li>
-    {% end for %}
-</ul>
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Получателей</h5>
+                    <p class="card-text fs-3">{{ recipient_count }}</p>
+                    <a href="{% url 'client:recipients_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Сообщений</h5>
+                    <p class="card-text fs-3">{{ message_count }}</p>
+                    <a href="{% url 'client:messages_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Рассылок</h5>
+                    <p class="card-text fs-3">{{ mailing_count }}</p>
+                    <a href="{% url 'client:mailings_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Попыток</h5>
+                    <p class="card-text fs-3">{{ attempt_count }}</p>
+                    <a href="{% url 'client:attempts_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<h2>Последние сообщения</h2>
-<ul>
-    {% for message in messages %}
-        {% include "client/partials/message_item.html" %}
-    {% empty %}
-        <li>Нет сообщений</li>
-    {% end for %}
-</ul>
+    <h2 class="h4 mt-5 mb-3">Последние рассылки</h2>
+    <div class="row">
+        {% for mailing in mailings %}
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ mailing.message.subject }}</h5>
+                        <p class="card-text">Статус: {{ mailing.get_status_display }}<br>
+                        Отправка: {{ mailing.start_time|date:"d.m.Y H:i" }}</p>
+                        <a href="{% url 'client:mailing_update' mailing.pk %}" class="btn btn-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <p>Нет рассылок</p>
+            </div>
+        {% endfor %}
+    </div>
 
-<h2>Последние рассылки</h2>
-<ul>
-    {% for mailing in mailings %}
-        {% include "client/partials/mailing_item.html" %}
-    {% empty %}
-        <li>Нет рассылок</li>
-    {% end for %}
-</ul>
+    <h2 class="h4 mt-5 mb-3">Последние сообщения</h2>
+    <div class="row">
+        {% for message in messages %}
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ message.subject }}</h5>
+                        <p class="card-text">{{ message.body|truncatechars:60 }}</p>
+                        <a href="{% url 'client:message_update' message.pk %}" class="btn btn-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <p>Нет сообщений</p>
+            </div>
+        {% endfor %}
+    </div>
 
-<h2>Последние попытки рассылок</h2>
-<ul>
-    {% for attempt in attempts %}
-        {% include "client/partials/attempt_item.html" %}
-    {% empty %}
-        <li>Нет попыток рассылок</li>
-    {% end for %}
-</ul>
+    <h2 class="h4 mt-5 mb-3">Последние получатели</h2>
+    <div class="row">
+        {% for recipient in recipients %}
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ recipient.full_name }}</h5>
+                        <p class="card-text">{{ recipient.email }}</p>
+                        <a href="{% url 'client:recipient_update' recipient.pk %}" class="btn btn-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <p>Нет получателей</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <h2 class="h4 mt-5 mb-3">Последние попытки рассылок</h2>
+    <div class="row">
+        {% for attempt in attempts %}
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ attempt.mailing.message.subject }}</h5>
+                        <p class="card-text">
+                            Получатель: {{ attempt.recipient.email }}<br>
+                            Статус: {{ attempt.get_status_display }}<br>
+                            {{ attempt.timestamp|date:"d.m.Y H:i" }}
+                        </p>
+                        <a href="{% url 'client:attempts_list' %}" class="btn btn-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <p>Нет попыток рассылок</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
 {% endblock %}

@@ -1,13 +1,15 @@
 {% extends "client/base.html" %}
 {% block title %}Получатели рассылки{% endblock %}
 {% block content %}
-<h1>Получатели рассылки</h1>
-<a href="{% url 'client/recipient_create' %}">Добавить получателя</a>
-<ul>
-    {% for recipient in recipients %}
-        {% include "client/partials/recipient_item.html" %}
-    {% empty %}
-        <li>Нет получателей</li>
-    {% endfor %}
-</ul>
+<div class="container mt-5">
+    <h1>Получатели рассылки</h1>
+    <a href="{% url 'client:recipient_create' %}" class="btn btn-success">Добавить получателя</a>
+    <ul>
+        {% for recipient in recipients %}
+            {% include "client/partials/recipient_item.html" %}
+        {% empty %}
+            <li>Нет получателей</li>
+        {% endfor %}
+    </ul>
+</div>
 {% endblock %}

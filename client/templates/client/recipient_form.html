@@ -1,11 +1,25 @@
 {% extends "client/base.html" %}
-{% block title %}Получатели рассылки{% endblock %}
+{% block title %}
+    {% if form.instance.pk %}
+        Редактировать получателя рассылки
+    {% else %}
+        Добавить получателя рассылки
+    {% endif %}
+{% endblock %}
 {% block content %}
-<h1>{{ form.instance.pk|yesno:"Редактировать получателя,Добавить получателя" }}</h1>
-<form method="post">
-    {% csrf_token %}
-    {% include "client/partials/form_fields.html" %}
-    <button type="submit">Сохранить</button>
-    <a href="{% url 'client:recipients_list' %}">Назад</a>
-</form>
+<div class="container mt-5">
+    <h1>{{ form.instance.pk|yesno:"Редактировать получателя,Добавить получателя" }}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% include "client/partials/form_fields.html" %}
+        <button type="submit" class="btn btn-success">
+            {% if form.instance.pk %}
+                Сохранить изменения
+            {% else %}
+                Создать
+            {% endif %}
+        </button>
+        <a href="{% url 'client:recipients_list' %}" class="btn btn-secondary">Назад</a>
+    </form>
+</div>
 {% endblock %}

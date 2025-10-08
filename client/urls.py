@@ -2,12 +2,14 @@ from django.urls import path
 
 from .views import (AttemptListView, MailingCreateView, MailingDeleteView, MailingListView, MailingUpdateView,
                     MessageCreateView, MessageDeleteView, MessageListView, MessageUpdateView, RecipientCreateView,
-                    RecipientDeleteView, RecipientListView, RecipientUpdateView)
+                    RecipientDeleteView, RecipientListView, RecipientUpdateView, index)
 
 app_name = "client"
 
 
 urlpatterns = [
+    path("", index, name="index"),
+
     # Получатели рассылки
     path("recipients/", RecipientListView.as_view(), name="recipients_list"),
     path("recipients/create/", RecipientCreateView.as_view(), name="recipient_create"),
