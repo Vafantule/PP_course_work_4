@@ -1,0 +1,11 @@
+{% extends "client/base.html" %}
+{% block title %}Удалить получателя рассылки{% endblock %}
+{% block content %}
+<h1>Удалить получателя</h1>
+<p>Вы уверены, что хотите удалить {{ recipient.full_name }} {{ recipient.email }}</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Удалить</button>
+    <a href="{% url 'client:recipients_list' %}">Отмена</a>
+</form>
+{% endblock %}
