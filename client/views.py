@@ -4,6 +4,7 @@ from django.views import View
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import DeleteView
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 from .forms import MailingForm, MessageForm, RecipientForm
 from .models import Attempt, Mailing, Message, Recipient
@@ -28,13 +29,19 @@ def index(request: HttpRequest) -> HttpResponse:
 
 
 # Блок получателей рассылки
-class RecipientListView(ListView):
+class RecipientListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка получателей рассылки.
     """
     model = Recipient
     template_name = "client/recipients_list.html"
     context_object_name = "recipients"
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name="Менеджеры").exists():
+            return Recipient.objects.all()
+        return Recipient.objects.filter(owner=user)
 
 
 class RecipientCreateView(View):
@@ -86,13 +93,19 @@ class RecipientDeleteView(View):
 
 
 # Блок сообщений
-class MessageListView(ListView):
+class MessageListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка сообщений.
     """
     model = Message
     template_name = "client/messages_list.html"
     context_object_name = "messages"
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name="Менеджеры").exists():
+            return Recipient.objects.all()
+        return Recipient.objects.filter(owner=user)
 
 
 class MessageCreateView(View):
@@ -144,13 +157,19 @@ class MessageDeleteView(View):
 
 
 # Блок рассылок
-class MailingListView(ListView):
+class MailingListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка рассылок.
     """
     model = Mailing
     template_name = "client/mailings_list.html"
     context_object_name = "mailings"
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name="Менеджеры").exists():
+            return Recipient.objects.all()
+        return Recipient.objects.filter(owner=user)
 
 
 class MailingCreateView(View):
