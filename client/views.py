@@ -106,8 +106,8 @@ class MessageListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         user = self.request.user
         if user.groups.filter(name="Менеджеры").exists():
-            return Recipient.objects.all()
-        return Recipient.objects.filter(owner=user)
+            return Message.objects.all()
+        return Message.objects.filter(owner=user)
 
 
 class MessageCreateView(View):
@@ -172,8 +172,8 @@ class MailingListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         user = self.request.user
         if user.groups.filter(name="Менеджеры").exists():
-            return Recipient.objects.all()
-        return Recipient.objects.filter(owner=user)
+            return Mailing.objects.all()
+        return Mailing.objects.filter(owner=user)
 
 
 class MailingCreateView(View):
