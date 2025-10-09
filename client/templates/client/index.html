@@ -2,9 +2,11 @@
 {% block title %}Главная{% endblock %}
 {% block content %}
 <div class="container py-4">
-    <div class="mb-4">
-        <a href="{% url 'client:mailing_create' %}" class="btn btn-success">Добавить рассылку</a>
-    </div>
+    {% if user.is_authenticated %}
+        <div class="mb-4">
+            <a href="{% url 'client:mailing_create' %}" class="btn btn-success">Добавить рассылку</a>
+        </div>
+    {% endif %}
 
     <div class="row mb-4">
         <div class="col-md-3">
@@ -12,7 +14,9 @@
                 <div class="card-body">
                     <h5 class="card-title">Получателей</h5>
                     <p class="card-text fs-3">{{ recipient_count }}</p>
-                    <a href="{% url 'client:recipients_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'client:recipients_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -21,7 +25,9 @@
                 <div class="card-body">
                     <h5 class="card-title">Сообщений</h5>
                     <p class="card-text fs-3">{{ message_count }}</p>
-                    <a href="{% url 'client:messages_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'client:messages_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -30,7 +36,9 @@
                 <div class="card-body">
                     <h5 class="card-title">Рассылок</h5>
                     <p class="card-text fs-3">{{ mailing_count }}</p>
-                    <a href="{% url 'client:mailings_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'client:mailings_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -39,7 +47,9 @@
                 <div class="card-body">
                     <h5 class="card-title">Попыток</h5>
                     <p class="card-text fs-3">{{ attempt_count }}</p>
-                    <a href="{% url 'client:attempts_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'client:attempts_list' %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -54,7 +64,9 @@
                         <h5 class="card-title">{{ mailing.message.subject }}</h5>
                         <p class="card-text">Статус: {{ mailing.get_status_display }}<br>
                         Отправка: {{ mailing.start_time|date:"d.m.Y H:i" }}</p>
-                        <a href="{% url 'client:mailing_update' mailing.pk %}" class="btn btn-primary">Подробнее</a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'client:mailing_update' mailing.pk %}" class="btn btn-primary">Подробнее</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -73,7 +85,9 @@
                     <div class="card-body">
                         <h5 class="card-title">{{ message.subject }}</h5>
                         <p class="card-text">{{ message.body|truncatechars:60 }}</p>
-                        <a href="{% url 'client:message_update' message.pk %}" class="btn btn-primary">Подробнее</a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'client:message_update' message.pk %}" class="btn btn-primary">Подробнее</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -92,7 +106,9 @@
                     <div class="card-body">
                         <h5 class="card-title">{{ recipient.full_name }}</h5>
                         <p class="card-text">{{ recipient.email }}</p>
-                        <a href="{% url 'client:recipient_update' recipient.pk %}" class="btn btn-primary">Подробнее</a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'client:recipient_update' recipient.pk %}" class="btn btn-primary">Подробнее</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -115,7 +131,9 @@
                             Статус: {{ attempt.get_status_display }}<br>
                             {{ attempt.timestamp|date:"d.m.Y H:i" }}
                         </p>
-                        <a href="{% url 'client:attempts_list' %}" class="btn btn-primary">Подробнее</a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'client:attempts_list' %}" class="btn btn-primary">Подробнее</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>

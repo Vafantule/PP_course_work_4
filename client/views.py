@@ -4,6 +4,7 @@ from django.views import View
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import DeleteView
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 from .forms import MailingForm, MessageForm, RecipientForm
 from .models import Attempt, Mailing, Message, Recipient
@@ -28,13 +29,19 @@ def index(request: HttpRequest) -> HttpResponse:
 
 
 # Блок получателей рассылки
-class RecipientListView(ListView):
+class RecipientListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка получателей рассылки.
     """
     model = Recipient
     template_name = "client/recipients_list.html"
     context_object_name = "recipients"
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name="Менеджеры").exists():
+            return Recipient.objects.all()
+        return Recipient.objects.filter(owner=user)
 
 
 class RecipientCreateView(View):
@@ -48,7 +55,9 @@ class RecipientCreateView(View):
     def post(self, request: HttpRequest) -> HttpResponse:
         form = RecipientForm(request.POST)
         if form.is_valid():
-            form.save()
+            recipient = form.save(commit=False)
+            recipient.owner = request.user
+            recipient.save()
             return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
@@ -86,13 +95,19 @@ class RecipientDeleteView(View):
 
 
 # Блок сообщений
-class MessageListView(ListView):
+class MessageListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка сообщений.
     """
     model = Message
     template_name = "client/messages_list.html"
     context_object_name = "messages"
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name="Менеджеры").exists():
+            return Message.objects.all()
+        return Message.objects.filter(owner=user)
 
 
 class MessageCreateView(View):
@@ -106,7 +121,9 @@ class MessageCreateView(View):
     def post(self, request: HttpRequest) -> HttpResponse:
         form = MessageForm(request.POST)
         if form.is_valid():
-            form.save()
+            message = form.save(commit=False)
+            message.owner = request.user
+            message.save()
             return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
@@ -144,13 +161,19 @@ class MessageDeleteView(View):
 
 
 # Блок рассылок
-class MailingListView(ListView):
+class MailingListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка рассылок.
     """
     model = Mailing
     template_name = "client/mailings_list.html"
     context_object_name = "mailings"
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name="Менеджеры").exists():
+            return Mailing.objects.all()
+        return Mailing.objects.filter(owner=user)
 
 
 class MailingCreateView(View):
@@ -164,7 +187,10 @@ class MailingCreateView(View):
     def post(self, request: HttpRequest) -> HttpResponse:
         form = MailingForm(request.POST)
         if form.is_valid():
-            form.save()
+            mailing = form.save(commit=False)
+            mailing.owner = request.user
+            mailing.save()
+            form.save_m2m()
             return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
 
