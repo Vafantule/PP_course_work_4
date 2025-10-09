@@ -1,5 +1,8 @@
+from django.contrib.auth.views import LogoutView
 from django.urls import path
 from django.contrib.auth import views as auth_views
+
+from .views import CustomLoginView
 
 app_name = "users"
 
@@ -17,4 +20,6 @@ urlpatterns = [
     path("reset/done/",
          auth_views.PasswordResetCompleteView.as_view(template_name="users/password_reset_complete.html"),
          name="password_reset_complete"),
+    path("login/", CustomLoginView.as_view(template_name="users/login.html"), name="login"),
+    path("logout/", LogoutView.as_view(template_name="client:index"), name="logout"),
 ]

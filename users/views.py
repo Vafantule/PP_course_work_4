@@ -1,6 +1,8 @@
 from django.contrib.auth import login
+from django.contrib.auth.views import LoginView, LogoutView
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render, redirect
+from django.urls import reverse_lazy
 
 from users.forms import RegistrationForm
 
@@ -17,4 +19,12 @@ def register(request: HttpRequest) -> HttpResponse:
             return redirect("client:index")
     else:
         form = RegistrationForm()
-    return render(request, "sers/registration.html", {"form": form})
+    return render(request, "users/registration.html", {"form": form})
+
+
+class CustomLoginView(LoginView):
+    """
+    Вход пользователя на сайт.
+    """
+    template_name = "users/login.html"
+    success_url = reverse_lazy("client:index")
