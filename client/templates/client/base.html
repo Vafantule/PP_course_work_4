@@ -26,25 +26,27 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'client:index' %}">Главная</a>
                         </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="catalogDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Меню
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="catalogDropdown">
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'client:recipients_list' %}">Получатели</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'client:messages_list' %}">Сообщения</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'client:mailings_list' %}">Рассылки</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'client:attempts_list' %}">Попытки рассылок</a>
-                                </li>
-                            </ul>
-                        </li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="catalogDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Меню
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="catalogDropdown">
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'client:recipients_list' %}">Получатели</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'client:messages_list' %}">Сообщения</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'client:mailings_list' %}">Рассылки</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'client:attempts_list' %}">Попытки рассылок</a>
+                                    </li>
+                                </ul>
+                            </li>
+                        {% endif %}
                     </ul>
                     <ul class="navbar-nav ms-auto">
                         {% if user.is_authenticated %}
