@@ -13,7 +13,8 @@ class Recipient(models.Model):
     email: str = models.EmailField(unique=True, verbose_name="Email")
     full_name: str = models.CharField(max_length=255, verbose_name="Ф. И. О.")
     comment: str = models.TextField(blank=True, verbose_name="Комментарий")
-    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="recipients", verbose_name="Владелец")
+    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="recipients", verbose_name="Владелец",
+                              null=True)
 
     class Meta:
         verbose_name = "Получатель"
@@ -35,7 +36,8 @@ class Message(models.Model):
     """
     subject: str = models.CharField(max_length=255, verbose_name="Тема письма")
     body: str = models.TextField(verbose_name="Тело письма")
-    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="messages", verbose_name="Владелец")
+    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="messages", verbose_name="Владелец",
+                              null=True)
 
     class Meta:
         verbose_name = "Письмо"
@@ -66,7 +68,8 @@ class Mailing(models.Model):
     status: str = models.CharField(max_length=16, choices=STATUS_CHOICE, default="created", verbose_name="Статус")
     message: Message = models.ForeignKey(Message, on_delete=models.CASCADE, verbose_name="Сообщение")
     recipients: Any = models.ManyToManyField(Recipient, verbose_name="Получатель")
-    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="mailings", verbose_name="Владелец")
+    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="mailings", verbose_name="Владелец",
+                              null=True)
 
     class Meta:
         verbose_name = "Рассылка"
