@@ -55,7 +55,9 @@ class RecipientCreateView(View):
     def post(self, request: HttpRequest) -> HttpResponse:
         form = RecipientForm(request.POST)
         if form.is_valid():
-            form.save()
+            recipient = form.save(commit=False)
+            recipient.owner = request.user
+            recipient.save()
             return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
@@ -119,7 +121,9 @@ class MessageCreateView(View):
     def post(self, request: HttpRequest) -> HttpResponse:
         form = MessageForm(request.POST)
         if form.is_valid():
-            form.save()
+            message = form.save(commit=False)
+            message.owner = request.user
+            message.save()
             return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
@@ -183,7 +187,10 @@ class MailingCreateView(View):
     def post(self, request: HttpRequest) -> HttpResponse:
         form = MailingForm(request.POST)
         if form.is_valid():
-            form.save()
+            mailing = form.save(commit=False)
+            mailing.owner = request.user
+            mailing.save()
+            form.save_m2m()
             return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
 
