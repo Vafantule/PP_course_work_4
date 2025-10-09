@@ -9,8 +9,8 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         group, created = Group.objects.get_or_create(name="Менеджеры")
         permissions_custom = Permission.objects.filter(
-            content_type__app_label_in=["client", "users"],
-            codename__startwith="view_"
+            content_type__app_label__in=["client", "users"],
+            codename__startswith="view_"
         )
         group.permissions.set(permissions_custom)
         self.stdout.write(self.style.SUCCESS("Группа 'Менеджеры' создана."))
