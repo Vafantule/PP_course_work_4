@@ -1,6 +1,8 @@
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_control
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import DeleteView
 from django.contrib import messages
@@ -29,6 +31,7 @@ def index(request: HttpRequest) -> HttpResponse:
 
 
 # Блок получателей рассылки
+@method_decorator(cache_control(public=True, max_age=3600), name='dispatch')
 class RecipientListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка получателей рассылки.
@@ -95,6 +98,7 @@ class RecipientDeleteView(View):
 
 
 # Блок сообщений
+@method_decorator(cache_control(public=True, max_age=3600), name='dispatch')
 class MessageListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка сообщений.
@@ -161,6 +165,7 @@ class MessageDeleteView(View):
 
 
 # Блок рассылок
+@method_decorator(cache_control(public=True, max_age=3600), name='dispatch')
 class MailingListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка рассылок.
