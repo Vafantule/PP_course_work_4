@@ -1,5 +1,3 @@
-from typing import Any
-
 from django import forms
 
 from .models import Mailing, Message, Recipient
@@ -7,7 +5,7 @@ from .models import Mailing, Message, Recipient
 
 class RecipientForm(forms.ModelForm):
     """
-    Форма для создания и редактирования получателя рассылки с Bootstrap-стилями.
+    Форма для создания и редактирования получателя рассылки.
     """
     class Meta:
         model = Recipient
