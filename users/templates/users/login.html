@@ -1,0 +1,25 @@
+{% extends "client/base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width:400px;">
+  <h2 class="mb-3">Вход</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_error }}
+    <div class="mb-3">
+      {{ form.email.label_tag }}
+      {{ form.email }}
+    </div>
+    <div class="mb-3">
+      {{ form.password.label_tag }}
+      {{ form.password }}
+    </div>
+    <button type="submit" class="btn btn-primary w-100">
+      Войти
+    </button>
+  </form>
+  <div class="mt-3">
+    <a href="{% url 'password_reset' %}">Забыли пароль?</a>
+  </div>
+</div>
+{% endblock %}
