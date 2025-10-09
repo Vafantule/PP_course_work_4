@@ -31,10 +31,18 @@
                                 Меню
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="catalogDropdown">
-                                <li><a class="dropdown-item" href="{% url 'client:recipients_list' %}">Получатели</a></li>
-                                <li><a class="dropdown-item" href="{% url 'client:messages_list' %}">Сообщения</a></li>
-                                <li><a class="dropdown-item" href="{% url 'client:mailings_list' %}">Рассылки</a></li>
-                                <li><a class="dropdown-item" href="{% url 'client:attempts_list' %}">Попытки рассылок</a></li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'client:recipients_list' %}">Получатели</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'client:messages_list' %}">Сообщения</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'client:mailings_list' %}">Рассылки</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'client:attempts_list' %}">Попытки рассылок</a>
+                                </li>
                             </ul>
                         </li>
                     </ul>
@@ -43,15 +51,18 @@
                             <li class="nav-item">
                                 <span class="nav-link">Приветствие для, {{ user.username }}</span>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'users:logout' %}">Выход</a>
+                            <li>
+                                <form method="post" action="{% url 'users:logout' %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-link nav-link">Выход</button>
+                                </form>
                             </li>
                         {% else %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'users:login' %}">Вход</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'users:register' %}">Регистрация</a>
+                                <a class="nav-link" href="{% url 'users:user_registration' %}">Регистрация</a>
                             </li>
                         {% endif %}
                     </ul>
