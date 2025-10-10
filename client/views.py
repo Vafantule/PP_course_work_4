@@ -1,5 +1,5 @@
 from django.core.cache import cache
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseNotFound, HttpResponseServerError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.utils.decorators import method_decorator
@@ -13,6 +13,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from .forms import MailingForm, MessageForm, RecipientForm
 from .models import Attempt, Mailing, Message, Recipient
 from .services import send_mailing
+
+import logging
+logger = logging.getLogger('client')
 
 
 def index(request: HttpRequest) -> HttpResponse:
@@ -94,9 +97,17 @@ class RecipientDeleteView(View):
         return render(request, "client/recipient_confirm_delete.html", {"recipient": recipient})
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        recipient = get_object_or_404(Recipient, pk=pk)
-        recipient.delete()
-        return redirect("client:recipients_list")
+        try:
+            recipient = get_object_or_404(Recipient, pk=pk)
+            recipient.delete()
+            logger.info(f"Получатель #{pk} удален пользователем {request.user.email}")
+            return redirect("client:recipients_list")
+        except Recipient.DoesNotExist:
+            logger.warning(f"Попытка удалить несуществующего получателя #{pk} пользователем {request.user.email}")
+            return HttpResponseNotFound("Recipient not found")
+        except Exception as exc:
+            logger.error(f"Ошибка при удалении получателя #{pk}: {exc}")
+            return HttpResponseServerError("Ошибка сервера")
 
 
 # Блок сообщений
@@ -161,9 +172,17 @@ class MessageDeleteView(View):
         return render(request, "client/message_confirm_delete.html", {"message": message})
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        message = get_object_or_404(Message, pk=pk)
-        message.delete()
-        return redirect("client:messages_list")
+        try:
+            message = get_object_or_404(Message, pk=pk)
+            message.delete()
+            logger.info(f"сообщение #{pk} удалено пользователем {request.user.email}")
+            return redirect("client:messages_list")
+        except Message.DoesNotExist:
+            logger.warning(f"Попытка удалить несуществующее сообщение #{pk} пользователем {request.user.email}")
+            return HttpResponseNotFound("Message not found")
+        except Exception as exc:
+            logger.error(f"Ошибка при удалении сообщения #{pk}: {exc}")
+            return HttpResponseServerError("Ошибка сервера")
 
 
 # Блок рассылок
@@ -258,9 +277,17 @@ class MailingDeleteView(View):
         return render(request, "client/mailing_confirm_delete.html", {"mailing": mailing})
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        mailing = get_object_or_404(Mailing, pk=pk)
-        mailing.delete()
-        return redirect("client:mailings_list")
+        try:
+            mailing = get_object_or_404(Mailing, pk=pk)
+            mailing.delete()
+            logger.info(f"Рассылка #{pk} удалена пользователем {request.user.email}")
+            return redirect("client:mailings_list")
+        except Mailing.DoesNotExist:
+            logger.warning(f"Попытка удалить несуществующую рассылку #{pk} пользователем {request.user.email}")
+            return HttpResponseNotFound("Mailing not found")
+        except Exception as exc:
+            logger.error(f"Ошибка при удалении рассылки #{pk}: {exc}")
+            return HttpResponseServerError("Ошибка сервера")
 
 
 @login_required

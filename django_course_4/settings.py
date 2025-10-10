@@ -167,7 +167,7 @@ LOGGING = {
         },
         'file': {
             'class': 'logging.FileHandler',
-            'filename': 'app.log',
+            'filename': 'logs/app.log',
             'formatter': 'standard',
             'encoding': 'utf8',
         },
