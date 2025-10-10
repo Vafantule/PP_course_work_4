@@ -1,9 +1,9 @@
 from django.urls import path
 
 from .views import (AttemptDeleteView, AttemptDetailView, AttemptListView, MailingCreateView, MailingDeleteView,
-                    MailingListView, MailingUpdateView, MessageCreateView, MessageDeleteView, MessageListView,
-                    MessageUpdateView, RecipientCreateView, RecipientDeleteView, RecipientListView,
-                    RecipientUpdateView, index, MailingSendView, MailingStatsView, mailing_report)
+                    MailingListView, MailingSendView, MailingStatsView, MailingUpdateView, MessageCreateView,
+                    MessageDeleteView, MessageListView, MessageUpdateView, RecipientCreateView, RecipientDeleteView,
+                    RecipientListView, RecipientUpdateView, index, mailing_report)
 
 app_name = "client"
 

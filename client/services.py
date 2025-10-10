@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from .models import Attempt, Mailing
 
-
 logger = logging.getLogger('client')
 
 
