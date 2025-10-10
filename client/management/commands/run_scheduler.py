@@ -1,3 +1,4 @@
+import logging
 from typing import Any
 from apscheduler.schedulers.background import BackgroundScheduler
 from django.utils import timezone
@@ -7,16 +8,23 @@ from client.models import Mailing
 from client.services import send_mailing
 
 
+logger = logging.getLogger(__name__)
+
+
 def send_scheduled_mailing() -> None:
     """
     Отправляет все рассылки, по времени отправки и статус не 'completed'.
     """
     mailings = Mailing.objects.filter(status__in=["created", "launched"])
     for mailing in mailings:
-        if mailing.start_time <= timezone.now() <= mailing.end_time:
-            send_mailing(mailing)
-            mailing.status = "completed"
-            mailing.save()
+        try:
+            if mailing.start_time <= timezone.now() <= mailing.end_time:
+                send_mailing(mailing)
+                mailing.status = "completed"
+                mailing.save()
+                logger.info(f"Рассылка {mailing.pk} успешно отправлена.")
+        except Exception as exc:
+            logger.error(f"Ошибка при отправке рассылки {mailing.pk}: {exc}")
 
 
 class Command(BaseCommand):
@@ -34,7 +42,9 @@ class Command(BaseCommand):
             jobstore="default",
             replace_existing=True
         )
+        logger.info("Планировщик запущен. Для остановки используйте CTRL+C.")
         try:
             scheduler.start()
         except KeyboardInterrupt:
+            logger.info("Планировщик остановлен.")
             scheduler.shutdown()
