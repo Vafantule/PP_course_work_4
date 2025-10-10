@@ -1,3 +1,5 @@
+import logging
+
 from django.core.cache import cache
 from django.http import HttpRequest, HttpResponse, HttpResponseNotFound, HttpResponseServerError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,7 +16,7 @@ from .forms import MailingForm, MessageForm, RecipientForm
 from .models import Attempt, Mailing, Message, Recipient
 from .services import send_mailing
 
-import logging
+
 logger = logging.getLogger('client')
 
 
@@ -66,6 +68,7 @@ class RecipientCreateView(View):
             recipient = form.save(commit=False)
             recipient.owner = request.user
             recipient.save()
+            logger.info(f"Создан получатель #{recipient.pk} пользователем {request.user.email}")
             return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
@@ -84,6 +87,7 @@ class RecipientUpdateView(View):
         form = RecipientForm(request.POST, instance=recipient)
         if form.is_valid():
             form.save()
+            logger.info(f"Рассылка #{recipient.pk} изменена пользователем {request.user.email}")
             return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
@@ -141,6 +145,7 @@ class MessageCreateView(View):
             message = form.save(commit=False)
             message.owner = request.user
             message.save()
+            logger.info(f"Создано сообщение #{message.pk} пользователем {request.user.email}")
             return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
@@ -159,6 +164,7 @@ class MessageUpdateView(View):
         form = MessageForm(request.POST, instance=message)
         if form.is_valid():
             form.save()
+            logger.info(f"Сообщение #{message.pk} изменено пользователем {request.user.email}")
             return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
@@ -217,6 +223,7 @@ class MailingCreateView(View):
             mailing.owner = request.user
             mailing.save()
             form.save_m2m()
+            logger.info(f"Создана рассылка #{mailing.pk} пользователем {request.user.email}")
             return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
 
@@ -226,10 +233,18 @@ class MailingSendView(View):
     Контроллер для запуска рассылки.
     """
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        mailing = get_object_or_404(Mailing, pk=pk)
-        send_mailing(mailing)
-        messages.success(request, "Рассылка запущена. Попытки отправки зафиксированы.")
-        return redirect("client:mailing_stats", pk=mailing.pk)
+        try:
+            mailing = get_object_or_404(Mailing, pk=pk)
+            send_mailing(mailing)
+            messages.success(request, "Рассылка запущена. Попытки отправки зафиксированы.")
+            logger.info(f"Рассылка #{mailing.pk} запущена пользователем {request.user.email}")
+            return redirect("client:mailing_stats", pk=mailing.pk)
+        except Mailing.DoesNotExist:
+            logger.warning(f"Попытка запустить несуществующую рассылку #{pk} пользователем {request.user.email}")
+            return HttpResponseNotFound("Mailing not found")
+        except Exception as exc:
+            logger.error(f"Ошибка при запуске рассылки #{pk}: {exc}")
+            return HttpResponseServerError("Ошибка сервера")
 
 
 class MailingStatsView(DetailView):
@@ -264,6 +279,7 @@ class MailingUpdateView(View):
         form = MailingForm(request.POST, instance=mailing)
         if form.is_valid():
             form.save()
+            logger.info(f"Рассылка #{mailing.pk} изменена пользователем {request.user.email}")
             return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
 
