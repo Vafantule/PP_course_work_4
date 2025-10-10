@@ -1,0 +1,99 @@
+{% extends "client/base.html" %}
+{% block title %}Отчёты по рассылкам{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Отчёты по рассылкам пользователя: {{ user.username }}</h2>
+  <h4>Всего рассылок: {{ mailings|length }}</h4>
+  <h4>Всего попыток: {{ attempts|length }}</h4>
+  <div class="row mb-4">
+    <div class="col">
+      <div class="alert alert-success">
+        Успешных попыток: {{ success_count }}
+      </div>
+    </div>
+    <div class="col">
+      <div class="alert alert-success">
+        Неудачных попыток: {{ error_count }}
+      </div>
+    </div>
+  </div>
+  <hr>
+  {% for mailing in mailings %}
+    <div class="card mb-3">
+      <div class="card-header">
+        <strong>
+          Рассылка №{{ mailing.id }}
+        </strong>
+          - {{ mailing.get_status_display }}
+      </div>
+      <div class="card-body">
+        <p>
+          <strong>
+            Тема письма:
+          </strong>
+            {{ mailing.message.subject }}
+        </p>
+        <p>
+          <strong>
+            Текст письма:
+          </strong>
+            {{ mailing.message.body }}
+        </p>
+        <p>
+          <strong>
+            Дата старта:
+          </strong>
+            {{ mailing.start_time }}
+        </p>
+        <p>
+          <strong>
+            Дата окончания:
+          </strong>
+            {{ mailing.end_time }}
+        </p>
+        <p>
+          <strong>
+            Получатели:
+          </strong>
+            {% for recipient in mailing.recipients.all %}
+              {{ recipient.full_name }} %lt;{{ recipient.email }}%gt;
+              {% if not forloop.last %}
+                ,
+              {% endif %}
+            {% empty %}
+              <span class="text-muted">
+                Нет получателей
+              </span>
+            {% endfor %}
+        </p>
+      </div>
+      {% if attempts %}
+        <div class="card-footer">
+          <strong>
+            попытки отправки:
+          </strong>
+          <ul>
+            {% for attempt in attempts %}
+              {% if attempt.mailing.id == mailing.id %}
+                <li>
+                  <b>{{ attempt.timestamp|date:"d/m/Y H:i" }}</b> -
+                  {{ attempt.recipient.full_name }} ({{ attempt.satus }})
+                  {% if attempt.server_response %}
+                    <br><small>
+                          Ответ: {{ attempt.server_response }}
+                        </small>
+                  {% endif %}
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>
+      Нет рассылок для отображения.
+    </p>
+  {% endfor %}
+</div>
+{% endblock %}
