@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
@@ -6,6 +7,7 @@ from django.views.decorators.cache import cache_control
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import DeleteView
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 from .forms import MailingForm, MessageForm, RecipientForm
@@ -259,6 +261,27 @@ class MailingDeleteView(View):
         mailing = get_object_or_404(Mailing, pk=pk)
         mailing.delete()
         return redirect("client:mailings_list")
+
+
+@login_required
+def mailing_report(request: HttpRequest) -> None:
+    """
+    Страница с отчетом по рассылкам текущего пользователя.
+    """
+    user_id: str = request.user.id
+    cache_key: str = f"отчет_об_отправке_{user_id}"
+    report: dict = cache.get(cache_key)
+    if report is None:
+        mailings = Mailing.objects.filter(owner=request.user)
+        attempts = Attempt.objects.filter(mailing__owner=request.user)
+        report = {
+            "mailing": mailings,
+            "attempts": attempts,
+            "success_count": attempts.filter(status="success").count(),
+            "error_count": attempts.filter(status="error").count(),
+        }
+        cache.set(cache_key, report, 300)
+    return render(request, "client/mailing_report.html", report)
 
 
 # Блок попытки рассылок
