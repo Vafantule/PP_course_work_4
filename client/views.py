@@ -1,14 +1,23 @@
-from django.http import HttpRequest, HttpResponse
+import logging
+
+from django.core.cache import cache
+from django.http import HttpRequest, HttpResponse, HttpResponseNotFound, HttpResponseServerError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_control
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import DeleteView
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 from .forms import MailingForm, MessageForm, RecipientForm
 from .models import Attempt, Mailing, Message, Recipient
 from .services import send_mailing
+
+
+logger = logging.getLogger('client')
 
 
 def index(request: HttpRequest) -> HttpResponse:
@@ -29,6 +38,7 @@ def index(request: HttpRequest) -> HttpResponse:
 
 
 # Блок получателей рассылки
+@method_decorator(cache_control(public=True, max_age=3600), name='dispatch')
 class RecipientListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка получателей рассылки.
@@ -58,6 +68,7 @@ class RecipientCreateView(View):
             recipient = form.save(commit=False)
             recipient.owner = request.user
             recipient.save()
+            logger.info(f"Создан получатель #{recipient.pk} пользователем {request.user.email}")
             return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
@@ -76,6 +87,7 @@ class RecipientUpdateView(View):
         form = RecipientForm(request.POST, instance=recipient)
         if form.is_valid():
             form.save()
+            logger.info(f"Рассылка #{recipient.pk} изменена пользователем {request.user.email}")
             return redirect("client:recipients_list")
         return render(request, "client/recipient_form.html", {"form": form})
 
@@ -89,12 +101,21 @@ class RecipientDeleteView(View):
         return render(request, "client/recipient_confirm_delete.html", {"recipient": recipient})
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        recipient = get_object_or_404(Recipient, pk=pk)
-        recipient.delete()
-        return redirect("client:recipients_list")
+        try:
+            recipient = get_object_or_404(Recipient, pk=pk)
+            recipient.delete()
+            logger.info(f"Получатель #{pk} удален пользователем {request.user.email}")
+            return redirect("client:recipients_list")
+        except Recipient.DoesNotExist:
+            logger.warning(f"Попытка удалить несуществующего получателя #{pk} пользователем {request.user.email}")
+            return HttpResponseNotFound("Recipient not found")
+        except Exception as exc:
+            logger.error(f"Ошибка при удалении получателя #{pk}: {exc}")
+            return HttpResponseServerError("Ошибка сервера")
 
 
 # Блок сообщений
+@method_decorator(cache_control(public=True, max_age=3600), name='dispatch')
 class MessageListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка сообщений.
@@ -124,6 +145,7 @@ class MessageCreateView(View):
             message = form.save(commit=False)
             message.owner = request.user
             message.save()
+            logger.info(f"Создано сообщение #{message.pk} пользователем {request.user.email}")
             return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
@@ -142,6 +164,7 @@ class MessageUpdateView(View):
         form = MessageForm(request.POST, instance=message)
         if form.is_valid():
             form.save()
+            logger.info(f"Сообщение #{message.pk} изменено пользователем {request.user.email}")
             return redirect("client:messages_list")
         return render(request, "client/message_form.html", {"form": form})
 
@@ -155,12 +178,21 @@ class MessageDeleteView(View):
         return render(request, "client/message_confirm_delete.html", {"message": message})
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        message = get_object_or_404(Message, pk=pk)
-        message.delete()
-        return redirect("client:messages_list")
+        try:
+            message = get_object_or_404(Message, pk=pk)
+            message.delete()
+            logger.info(f"сообщение #{pk} удалено пользователем {request.user.email}")
+            return redirect("client:messages_list")
+        except Message.DoesNotExist:
+            logger.warning(f"Попытка удалить несуществующее сообщение #{pk} пользователем {request.user.email}")
+            return HttpResponseNotFound("Message not found")
+        except Exception as exc:
+            logger.error(f"Ошибка при удалении сообщения #{pk}: {exc}")
+            return HttpResponseServerError("Ошибка сервера")
 
 
 # Блок рассылок
+@method_decorator(cache_control(public=True, max_age=3600), name='dispatch')
 class MailingListView(LoginRequiredMixin, ListView):
     """
     Контроллер для просмотра списка рассылок.
@@ -191,6 +223,7 @@ class MailingCreateView(View):
             mailing.owner = request.user
             mailing.save()
             form.save_m2m()
+            logger.info(f"Создана рассылка #{mailing.pk} пользователем {request.user.email}")
             return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
 
@@ -200,10 +233,18 @@ class MailingSendView(View):
     Контроллер для запуска рассылки.
     """
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        mailing = get_object_or_404(Mailing, pk=pk)
-        send_mailing(mailing)
-        messages.success(request, "Рассылка запущена. Попытки отправки зафиксированы.")
-        return redirect("client:mailing_stats", pk=mailing.pk)
+        try:
+            mailing = get_object_or_404(Mailing, pk=pk)
+            send_mailing(mailing)
+            messages.success(request, "Рассылка запущена. Попытки отправки зафиксированы.")
+            logger.info(f"Рассылка #{mailing.pk} запущена пользователем {request.user.email}")
+            return redirect("client:mailing_stats", pk=mailing.pk)
+        except Mailing.DoesNotExist:
+            logger.warning(f"Попытка запустить несуществующую рассылку #{pk} пользователем {request.user.email}")
+            return HttpResponseNotFound("Mailing not found")
+        except Exception as exc:
+            logger.error(f"Ошибка при запуске рассылки #{pk}: {exc}")
+            return HttpResponseServerError("Ошибка сервера")
 
 
 class MailingStatsView(DetailView):
@@ -238,6 +279,7 @@ class MailingUpdateView(View):
         form = MailingForm(request.POST, instance=mailing)
         if form.is_valid():
             form.save()
+            logger.info(f"Рассылка #{mailing.pk} изменена пользователем {request.user.email}")
             return redirect("client:mailings_list")
         return render(request, "client/mailing_form.html", {"form": form})
 
@@ -251,9 +293,38 @@ class MailingDeleteView(View):
         return render(request, "client/mailing_confirm_delete.html", {"mailing": mailing})
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        mailing = get_object_or_404(Mailing, pk=pk)
-        mailing.delete()
-        return redirect("client:mailings_list")
+        try:
+            mailing = get_object_or_404(Mailing, pk=pk)
+            mailing.delete()
+            logger.info(f"Рассылка #{pk} удалена пользователем {request.user.email}")
+            return redirect("client:mailings_list")
+        except Mailing.DoesNotExist:
+            logger.warning(f"Попытка удалить несуществующую рассылку #{pk} пользователем {request.user.email}")
+            return HttpResponseNotFound("Mailing not found")
+        except Exception as exc:
+            logger.error(f"Ошибка при удалении рассылки #{pk}: {exc}")
+            return HttpResponseServerError("Ошибка сервера")
+
+
+@login_required
+def mailing_report(request: HttpRequest) -> None:
+    """
+    Страница с отчетом по рассылкам текущего пользователя.
+    """
+    user_id: str = request.user.id
+    cache_key: str = f"отчет_об_отправке_{user_id}"
+    report: dict = cache.get(cache_key)
+    if report is None:
+        mailings = Mailing.objects.filter(owner=request.user)
+        attempts = Attempt.objects.filter(mailing__owner=request.user)
+        report = {
+            "mailing": mailings,
+            "attempts": attempts,
+            "success_count": attempts.filter(status="success").count(),
+            "error_count": attempts.filter(status="error").count(),
+        }
+        cache.set(cache_key, report, 300)
+    return render(request, "client/mailing_report.html", report)
 
 
 # Блок попытки рассылок
