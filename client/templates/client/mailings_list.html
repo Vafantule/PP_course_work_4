@@ -4,6 +4,7 @@
 <div class="container mt-5">
     <h1>Рассылки</h1>
     <a href="{% url 'client:mailing_create' %}" class="btn btn-success mb-3">Добавить рассылку</a>
+    <a href="{% url 'client:mailing_report' %}" class="btn btn-secondary mb-3 ms-2">Статистика по рассылкам</a>
     <div class="row g-3">
         {% for mailing in mailings %}
         <div class="col-md-6">
@@ -30,7 +31,6 @@
             </div>
         </div>
         {% empty %}
-        </div>
         <div class="col-12">
             <p>Нет рассылок</p>
         </div>
