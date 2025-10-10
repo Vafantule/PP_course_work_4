@@ -15,6 +15,8 @@ def send_scheduled_mailing() -> None:
     for mailing in mailings:
         if mailing.start_time <= timezone.now() <= mailing.end_time:
             send_mailing(mailing)
+            mailing.status = "completed"
+            mailing.save()
 
 
 class Command(BaseCommand):
