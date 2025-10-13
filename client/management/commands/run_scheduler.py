@@ -1,12 +1,13 @@
 import logging
 from typing import Any
+
 from apscheduler.schedulers.background import BackgroundScheduler
+from django.core.management.base import BaseCommand
 from django.utils import timezone
 from django_apscheduler.jobstores import DjangoJobStore
-from django.core.management.base import BaseCommand
+
 from client.models import Mailing
 from client.services import send_mailing
-
 
 logger = logging.getLogger(__name__)
 

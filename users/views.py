@@ -1,12 +1,12 @@
 import logging
+
 from django.contrib.auth import login
 from django.contrib.auth.views import LoginView
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 
 from users.forms import RegistrationForm
-
 
 logger = logging.getLogger("client")
 

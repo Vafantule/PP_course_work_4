@@ -33,6 +33,6 @@ class MailingForm(forms.ModelForm):
     class Meta:
         model = Mailing
         fields = ["start_time", "end_time", "status", "message", "recipients"]
-        widgets ={
+        widgets = {
             "recipients": forms.CheckboxSelectMultiple,
         }

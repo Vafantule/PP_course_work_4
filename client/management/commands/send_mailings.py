@@ -1,8 +1,9 @@
 import logging
+
 from django.core.management.base import BaseCommand
+
 from client.models import Mailing
 from client.services import send_mailing
-
 
 logger = logging.getLogger('client')
 
